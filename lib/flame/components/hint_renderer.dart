@@ -26,9 +26,6 @@ class HintRenderer extends PositionComponent {
   /// Cells the user should draw THROUGH, in order.
   List<PathCell> _hintCells = [];
 
-  /// The pairId of the hinted pair.
-  int? _hintPairId;
-
   /// The pair's label number for the banner display.
   int? _hintPairLabel;
 
@@ -77,7 +74,6 @@ class HintRenderer extends PositionComponent {
   void showHint(int pairId, PathCell startCell, List<PathCell> pathCells, int pairLabel) {
     if (pathCells.isEmpty) return;
 
-    _hintPairId = pairId;
     _startCell = startCell;
     _hintCells = List.from(pathCells);
     _hintPairLabel = pairLabel;
@@ -94,7 +90,6 @@ class HintRenderer extends PositionComponent {
     _isShowingHint = false;
     _hintCells = [];
     _startCell = null;
-    _hintPairId = null;
     _hintPairLabel = null;
     _hintColorName = null;
     _hintElapsed = 0.0;

@@ -270,8 +270,6 @@ class DotsGestureController extends PositionComponent
   /// tries vertical-then-horizontal.
   void _interpolateAndAdd(List<PathCell> currentPath, PathCell target) {
     final start = currentPath.last;
-    final dx = target.x - start.x;
-    final dy = target.y - start.y;
 
     // Build list of intermediate cells: horizontal first, then vertical.
     List<PathCell> hFirstCells = _buildInterpolatedCells(start, target, true);
