@@ -187,19 +187,20 @@ class _ConnectDotsScreenState extends ConsumerState<ConnectDotsScreen> {
                 color: Colors.white,
               ),
             ),
-            
+
             const SizedBox(height: 24),
-            
+
             const Text(
               'Puzzle Complete!',
+              textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 28,
+                fontSize: 26,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             Text(
               _formatTime(solveTimeMs ~/ 1000),
               style: TextStyle(
@@ -211,9 +212,9 @@ class _ConnectDotsScreenState extends ConsumerState<ConnectDotsScreen> {
                   ),
               ),
             ),
-            
+
             const SizedBox(height: 8),
-            
+
             Text(
               'Time to complete',
               style: TextStyle(
@@ -221,39 +222,51 @@ class _ConnectDotsScreenState extends ConsumerState<ConnectDotsScreen> {
                 color: Colors.white.withValues(alpha: 0.6),
               ),
             ),
+
+            const SizedBox(height: 24),
+
+            if (widget.isPractice)
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    context.pop();
+                    setState(() {
+                      _isShowingCompletionDialog = false;
+                      _elapsedSeconds = 0;
+                    });
+                    _startNewPuzzle();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryPurple,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: const Text(
+                    'NEXT PUZZLE',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+
+            if (widget.isPractice) const SizedBox(height: 10),
+
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () {
+                  context.go('/practice');
+                },
+                child: const Text(
+                  'BACK',
+                  style: TextStyle(fontSize: 16),
+                ),
+              ),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              // FIX #12: Use context.go() instead of double context.pop().
-              // The double-pop assumed a specific stack depth which could
-              // break with deep links or stack manipulation.
-              context.go('/practice');
-            },
-            child: const Text('BACK'),
-          ),
-          
-          if (widget.isPractice)
-            ElevatedButton(
-              onPressed: () {
-                context.pop(); // Close dialog
-                // FIX #3: Don't call _resetPuzzle() here — it would start a
-                // timer that _startNewPuzzle() immediately starts a second one.
-                // Instead, reset state flags and let _startNewPuzzle manage
-                // the game + timer lifecycle entirely.
-                setState(() {
-                  _isShowingCompletionDialog = false;
-                  _elapsedSeconds = 0;
-                });
-                _startNewPuzzle();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryPurple,
-              ),
-              child: const Text('NEXT PUZZLE'),
-            ),
-        ],
       ),
     );
   }
@@ -326,6 +339,38 @@ class _ConnectDotsScreenState extends ConsumerState<ConnectDotsScreen> {
         orElse: () => solutionPaths.first,
       );
       _game!.showPathHint(solution, pairLabel);
+      return;
+    }
+
+    // All pairs are connected — check if any cells are still empty.
+    final totalCells = puzzle.gridSize * puzzle.gridSize;
+    final filledCells = <String>{};
+    for (final path in activePaths.values) {
+      for (final cell in path) {
+        filledCells.add('${cell.x},${cell.y}');
+      }
+    }
+    if (filledCells.length >= totalCells) return;
+
+    // Find a solution path that passes through the most empty cells.
+    SolutionPath? bestSolution;
+    int bestEmptyCount = 0;
+    for (final solution in solutionPaths) {
+      int emptyCount = 0;
+      for (final cell in solution.path) {
+        if (!filledCells.contains('${cell.x},${cell.y}')) {
+          emptyCount++;
+        }
+      }
+      if (emptyCount > bestEmptyCount) {
+        bestEmptyCount = emptyCount;
+        bestSolution = solution;
+      }
+    }
+
+    if (bestSolution != null && bestEmptyCount > 0) {
+      final idx = pairIds.indexOf(bestSolution.pairId);
+      _game!.showPathHint(bestSolution, idx >= 0 ? idx + 1 : 1);
     }
   }
 

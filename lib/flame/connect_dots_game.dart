@@ -202,7 +202,7 @@ class ConnectDotsGame extends FlameGame {
     if (solutionPath.path.isEmpty) return;
     final startCell = solutionPath.path.first;
     final remainingCells = solutionPath.path.sublist(1);
-    final hintCells = remainingCells.take(3).toList();
+    final hintCells = remainingCells.toList();
     _hintRenderer.showHint(
       solutionPath.pairId,
       startCell,
